@@ -1,0 +1,83 @@
+Task 1 - Score, compare and rewrite 
+  a. Problem statement
+    i. Content - 4
+    ii. Readability - 4
+    iii. Faithfulness - 3
+      - Useful: "v1.12.0 added an optional permission argument to the save helper." Detailed where likely error could occur in the save helper function.
+
+  b. Test Summary
+    i. Content - 4
+    ii. Readability - 4
+    iii. Faithfulness - 4
+
+  c. Code Change
+    i. Content - 4
+    ii. Readability - 4
+    iii. Faithfulness - 4
+
+
+  Version A
+    a. Commit message:
+      i. Content - 3
+        - It should be preceeded with a fix keyword so that it can show what a bug fix is being made.
+      ii. Readability - 4
+      iii. Faithfulness - 4
+
+    b. PR Description:
+      i. Content - 3
+        - It did not show the problem statement and why the fix was needed though the fix statement was clear.
+      ii. Readability - 3
+        - It's hard to really grabs the PR description because of the missing problem statement and why the fix was needed. A better structured PR gives more readability.
+      iii. Faithfulness - 4
+
+
+  Version B
+    a. Commit message:
+      i. Content - 3
+        - Overbloated commit message. It should be preceeded with a fix keyword.
+      ii. Readability - 3
+        - It's a bit long and could be misleading and should be more concise.
+      iii. Faithfulness - 4
+
+    b. PR Description:
+      i. Content - 4
+      ii. Readability - 4
+      iii. Faithfulness - 4
+
+
+3. strong A/ moderate A/ slight A tie strong B/ slight B/ strong B
+
+4. v1.10.1
+
+5.
+  Commit message
+    - fix: add an optional directory permissions to SaveUploadedFile method
+    SaveUploadedFile called os.Chmod on the destination directory after     os.MkdirAll whether or not it had just created that directory.
+    Chmod on a directory the process does not own fails, so saving into a system directory returned an error.
+    os.Stat now runs before MkdirAll and the chmod is applied only when the stat reported the directory absent.
+
+  PR Description
+    Problem
+      - After upgrading from v1.10.1 to v1.12.0, an application's file upload handler began failing with operation not permitted. The handler saves uploaded files into a directory under the system temporary directory, which already exists and is not owned by the application's user.
+
+    Fix
+      - This add an optional directory permissions to SaveUploadedFile method
+      The directory's prior existence is recorded with os.Stat before MkdirAll, and the chmod runs only when that stat reported it absent — in other words, only on a directory this call created. A stat error other than "not exist" also skips the chmod, so MkdirAll gets to report the real underlying failure instead of it being masked by a permission error further down. The default permission is now 0755, and the doc comment states the narrowed contract explicitly, since "permission bits for the destination directory"
+reads as though it applies unconditionally.
+
+
+
+Task 2 - Rewrite only
+
+1. Commit Message
+    - fix: fix to avoid mutation of user argument till job completion
+      Argument that is not completely typed by the user should not be part of the list of arguments then copy trimmed array to a new slice to avoid mutating the caller's.
+
+2. PR Description
+    Problem
+    Reported as issue #2257. A user whose completion callback inspects the process arguments reports seeing a -- separator appear among them, in a position where they had passed a real argument. They are using the library's option for traversing subcommand flags.
+
+    Fix
+    The last argument which is not completely typed by the user should not be part of the list of arguments, then copied the arguments to a new slice to avoid mutating the caller's. Then backing array which is being held by os.args when later appending "--" to the argument.
+
+3. TestCompletionDoesNotMutateOsArgs. Because, the test is a factual error to what is being discussed. The test naming convention should be TestGetCompletions.
